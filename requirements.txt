@@ -1,0 +1,15 @@
+# Getestet mit Python 3.12. Nach dem ersten vollständigen lokalen Lauf mit
+#   pip freeze > requirements.txt
+# die exakten Versionen (inkl. sentence-transformers/torch) neu festschreiben.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+nltk==3.10.4
+spacy==3.8.18
+langdetect==1.0.9
+gensim==4.4.0
+umap-learn==0.6.0
+hdbscan==0.8.44
+bertopic==0.17.4
+sentence-transformers>=3.0   # im Entwicklungs-Sandbox nicht testbar (kein Modell-Download)
+# Sprachmodell für spaCy:  python -m spacy download en_core_web_sm   (Version 3.8.0)
