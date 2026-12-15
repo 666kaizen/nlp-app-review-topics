@@ -4,14 +4,13 @@
   "after_empty_removed": 62566,
   "after_duplicates_removed": 61817,
   "after_min_3_words": 61026,
-  "sampled_to": 5000,
   "language_counts_top5": {
-    "en": 4885,
-    "af": 16,
-    "fr": 15,
-    "no": 10,
-    "de": 8
+    "en": 59614,
+    "af": 210,
+    "fr": 152,
+    "es": 115,
+    "de": 111
   },
-  "after_language_filter": 4885,
-  "after_empty_clean_removed": 4875
+  "after_language_filter": 59614,
+  "after_empty_clean_removed": 59492
 }
