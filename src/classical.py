@@ -1,4 +1,4 @@
-"""Klassische Pipeline: TF-IDF (mit Bigrammen) + Non-negative Matrix Factorization."""
+# Klassische Pipeline: TF-IDF (mit Bigrammen) + Non-negative Matrix Factorization
 import numpy as np
 from sklearn.decomposition import NMF
 from sklearn.feature_extraction.text import TfidfVectorizer

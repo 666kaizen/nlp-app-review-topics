@@ -1,12 +1,5 @@
-"""Einstiegspunkt: führt Vorverarbeitung, beide Pipelines und den Vergleich aus.
+# Einstiegspunkt: führt Vorverarbeitung, beide Pipelines und den Vergleich aus
 
-Beispiele:
-    python run_pipeline.py preprocess
-    python run_pipeline.py nmf
-    python run_pipeline.py bertopic
-    python run_pipeline.py compare
-    python run_pipeline.py all --sample 5000        # schneller Testlauf
-"""
 import argparse
 import json
 
@@ -78,9 +71,16 @@ def step_bertopic(args):
     embeddings = semantic.encode(df["text_light"].tolist(), emb_path)
     reduced = semantic.reduce_embeddings(embeddings)
 
+    _, tfidf_vectorizer = classical.build_tfidf(df["text_clean"])
+    vocabulary = tfidf_vectorizer.vocabulary_      # gleiches Vokabular wie die klassische Pipeline
+
     sweep, fitted = [], {}
     for mcs in config.MIN_CLUSTER_SIZES:
-        model, topics = semantic.fit_bertopic(df["text_clean"].tolist(), reduced, mcs)
+        try:
+            model, topics = semantic.fit_bertopic(df["text_clean"].tolist(), reduced, mcs, vocabulary)
+        except ValueError as err:       # z.B. zu wenige Themen bei kleinen Stichproben
+            print(f"min_cluster_size={mcs:>3}  übersprungen ({err})")
+            continue
         ids = sorted(t for t in set(topics) if t != -1)
         terms = semantic.topic_terms(model, ids)
         cv = evaluate.coherence_cv(terms, tokens) if ids else float("nan")
@@ -90,17 +90,28 @@ def step_bertopic(args):
         })
         fitted[mcs] = (topics, ids, terms)
         print(f"min_cluster_size={mcs:>3}  Themen={len(ids):>3}  Ausreißer={np.mean(topics == -1):.1%}  c_v={cv:.4f}")
-    sweep_df = pd.DataFrame(sweep)
+    sweep_df = pd.DataFrame(sweep, columns=["min_cluster_size", "n_topics", "outlier_share", "coherence_cv"])
     _save(sweep_df, "bertopic_sweep.csv")
 
-    valid = sweep_df.dropna(subset=["coherence_cv"])
+    valid = sweep_df.dropna(subset=["coherence_cv"]) if not sweep_df.empty else sweep_df
+    if valid.empty:
+        print("Kein gültiges BERTopic-Ergebnis (zu wenige Themen). Stichprobe vergrößern oder min_cluster_size senken.")
+        return
     mcs_final = args.min_cluster_size or int(valid.loc[valid["coherence_cv"].idxmax(), "min_cluster_size"])
     topics, ids, terms = fitted[mcs_final]
     print(f"Gewählt: min_cluster_size = {mcs_final} (höchste c_v-Kohärenz; manuelle Prüfung nötig)")
+    suffix = f"mcs{mcs_final}"
+    if args.nr_topics:
+        model, topics = semantic.fit_bertopic(df["text_clean"].tolist(), reduced, mcs_final, vocabulary, nr_topics=args.nr_topics)
+        ids = sorted(t for t in set(topics) if t != -1)
+        terms = semantic.topic_terms(model, ids)
+        cv = evaluate.coherence_cv(terms, tokens)
+        print(f"Themenreduktion auf {len(ids)} Themen: Ausreißer={np.mean(topics == -1):.1%}  c_v={cv:.4f}")
+        suffix += f"_n{args.nr_topics}"
 
-    _save(evaluate.topic_table(topics, terms, topic_ids=ids), f"bertopic_topics_mcs{mcs_final}.csv")
-    _save(evaluate.sample_reviews(df, topics), f"bertopic_samples_mcs{mcs_final}.csv")
-    _save(evaluate.share_by_group(topics, df["tag"]).round(4).reset_index(), f"bertopic_topic_share_by_category_mcs{mcs_final}.csv")
+    _save(evaluate.topic_table(topics, terms, topic_ids=ids), f"bertopic_topics_{suffix}.csv")
+    _save(evaluate.sample_reviews(df, topics), f"bertopic_samples_{suffix}.csv")
+    _save(evaluate.share_by_group(topics, df["tag"]).round(4).reset_index(), f"bertopic_topic_share_by_category_{suffix}.csv")
     _save(pd.DataFrame({"review_id": df["review_id"], "bertopic_topic": topics}), "bertopic_assignments.csv")
 
 
@@ -123,6 +134,7 @@ if __name__ == "__main__":
     parser.add_argument("step", choices=[*STEPS, "all"])
     parser.add_argument("--sample", type=int, default=None, help="Stichprobengröße (nur für Testläufe)")
     parser.add_argument("--nmf-k", type=int, default=None, help="Themenanzahl NMF festlegen (sonst höchste c_v)")
+    parser.add_argument("--nr-topics", type=int, default=None, help="BERTopic: Themen nach dem Clustering auf diese Zahl reduzieren")
     parser.add_argument("--min-cluster-size", type=int, default=None, help="min_cluster_size festlegen (sonst höchste c_v)")
     args = parser.parse_args()
     for name in (STEPS if args.step == "all" else [args.step]):

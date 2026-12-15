@@ -1,5 +1,4 @@
-"""Vorverarbeitung.
-
+"""
 Gemeinsamer Schritt (beide Pipelines):  ``text_light``
     leere Einträge, Duplikate, URLs/Sonderzeichen, Mindestlänge, Sprache.
 Nur klassische Pipeline:  ``text_clean``
@@ -29,7 +28,7 @@ NON_LETTER_RE = re.compile(r"[^a-z\s]")
 
 
 def light_clean(text: str) -> str:
-    """URLs und Sonderzeichen (inkl. Emojis) entfernen, Groß-/Kleinschreibung bleibt."""
+    # URLs und Sonderzeichen entfernen, Groß-/Kleinschreibung bleibt
     text = text.replace("\u2019", "'").replace("`", "'")
     text = URL_RE.sub(" ", text)
     text = DISALLOWED_RE.sub(" ", text)
@@ -66,7 +65,7 @@ def _prepare_for_lemmas(text: str) -> str:
 
 
 def normalize_for_tfidf(texts, batch_size: int = 256):
-    """Kleinschreibung, Lemmatisierung, Stoppwort- und App-Namen-Entfernung."""
+    # Kleinschreibung, Lemmatisierung, Stoppwort- und App-Namen-Entfernung
     nlp = spacy.load(config.SPACY_MODEL, disable=["parser", "ner"])
     stop = build_stopwords()
     app_tokens = config.APP_NAME_TOKENS
@@ -78,7 +77,7 @@ def normalize_for_tfidf(texts, batch_size: int = 256):
             lemma = LEMMA_FIXES.get(tok.lemma_.lower(), tok.lemma_.lower())
             if not tok.is_alpha or len(lemma) < 2:
                 continue
-            if lemma in stop or tok.lower_ in stop or lemma in app_tokens:
+            if lemma in stop or tok.lower_ in stop or lemma in app_tokens or tok.lower_ in app_tokens:
                 continue
             tokens.append(lemma)
         out.append(" ".join(tokens))
@@ -86,7 +85,7 @@ def normalize_for_tfidf(texts, batch_size: int = 256):
 
 
 def run_preprocessing(df: pd.DataFrame, sample_size=None):
-    """Gibt (bereinigter DataFrame, Protokoll der Zeilenzahlen) zurück."""
+    # Gibt (bereinigter DataFrame, Protokoll der Zeilenzahlen) zurück
     log = {"total_reviews": int(len(df))}
 
     d = df[df["score"].isin(config.NEGATIVE_SCORES)].copy()

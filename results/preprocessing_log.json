@@ -1,0 +1,17 @@
+{
+  "total_reviews": 180754,
+  "negative_reviews": 62573,
+  "after_empty_removed": 62566,
+  "after_duplicates_removed": 61817,
+  "after_min_3_words": 61026,
+  "sampled_to": 5000,
+  "language_counts_top5": {
+    "en": 4885,
+    "af": 16,
+    "fr": 15,
+    "no": 10,
+    "de": 8
+  },
+  "after_language_filter": 4885,
+  "after_empty_clean_removed": 4875
+}
