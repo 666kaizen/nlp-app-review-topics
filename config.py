@@ -25,8 +25,8 @@ APP_NAME_TOKENS = {
     "fitbit", "garmin", "google", "samsung", "zepp", "calm", "cronometer",
     "fatsecret", "myfitnesspal", "yazio", "adidas", "endomondo", "mapmyrun",
     "nike", "strava", "clue", "glow", "bodybuilding", "fitbod", "freeletics",
-    "stronglifts", "runtastic", "runkeeper", "sworkit", "jefit", "fitplan", "fitbod", "fitify",
-    "lifesum", "loseit", "mynetdiary", "sparkpeople", "mfp", "loseit", "nrc", "amazfit", "amazefit", "headspace", "bodyspace", "armour", "ua",
+    "stronglifts", "runtastic", "runkeeper", "sworkit", "jefit", "fitplan", "fitify",
+    "lifesum", "mynetdiary", "sparkpeople", "mfp", "loseit", "nrc", "amazfit", "amazefit", "headspace", "bodyspace", "armour", "ua",
 }
 
 # Klassische Pipeline: TF-IDF + NMF
